@@ -1,17 +1,19 @@
 import 'package:elajtech/core/constants/app_colors.dart';
 import 'package:elajtech/core/theme/apple_design.dart';
 import 'package:elajtech/core/utils/timezone_helper.dart';
+import 'package:elajtech/features/auth/presentation/helpers/guest_auth_guard.dart';
 import 'package:elajtech/features/patient/appointments/presentation/screens/book_appointment_screen.dart';
 import 'package:elajtech/shared/models/user_model.dart';
 import 'package:elajtech/shared/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class DoctorDetailsScreen extends StatelessWidget {
+class DoctorDetailsScreen extends ConsumerWidget {
   const DoctorDetailsScreen({required this.doctor, super.key});
   final UserModel doctor;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     backgroundColor: AppleColors.scaffoldBg,
     body: CustomScrollView(
       slivers: [
@@ -378,6 +380,14 @@ class DoctorDetailsScreen extends StatelessWidget {
                 CustomButton(
                   text: 'حجز موعد',
                   onPressed: () async {
+                    final allowed = await ensureAuthenticated(
+                      context,
+                      ref,
+                      reasonMessage:
+                          'يرجى تسجيل الدخول أو إنشاء حساب لإتمام حجز الموعد',
+                    );
+                    if (!allowed || !context.mounted) return;
+
                     final types = doctor.consultationTypes ?? [];
                     final hasVideo = types.contains('video');
                     final hasClinic = types.contains('clinic');

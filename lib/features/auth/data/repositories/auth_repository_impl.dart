@@ -116,6 +116,14 @@ class AuthRepositoryImpl implements AuthRepository {
     'reviewDecision',
   };
 
+  /// Temporary holder for Web `ConfirmationResult` objects keyed by synthetic ID.
+  final Map<String, ConfirmationResult> _webConfirmationResults = {};
+
+  /// Controls whether phone authentication uses the Web `signInWithPhoneNumber`
+  /// path (`ConfirmationResult`) or the mobile `verifyPhoneNumber` path.
+  @visibleForTesting
+  bool useWebPhoneAuth = kIsWeb;
+
   /// Temporary holder for pending patient sign-up data between
   /// [startSignUpWithEmailAndPhone] (Step 1) and
   /// [confirmSignUpAndCreateProfile] (Step 2).
@@ -135,13 +143,36 @@ class AuthRepositoryImpl implements AuthRepository {
     int? resendToken,
     bool signInOnVerificationCompleted = true,
   }) async {
+    if (useWebPhoneAuth) {
+      try {
+        if (kDebugMode) {
+          debugPrint('📲 [AuthRepositoryImpl] Starting Web phone verification');
+        }
+        final confirmationResult = await _firebaseAuth.signInWithPhoneNumber(
+          phoneNumber,
+        );
+        final syntheticId =
+            'web_${DateTime.now().microsecondsSinceEpoch}';
+        _webConfirmationResults[syntheticId] = confirmationResult;
+        return Right(PhoneVerificationData(verificationId: syntheticId));
+      } on FirebaseAuthException catch (e) {
+        if (kDebugMode) {
+          debugPrint('❌ [AuthRepositoryImpl] Web phone verification failed: ${e.code}');
+        }
+        return Left(AuthFailure(_mapFirebaseAuthError(e)));
+      } on Exception catch (e) {
+        if (kDebugMode) {
+          debugPrint('❌ [AuthRepositoryImpl] Web phone verification error: $e');
+        }
+        return Left(AuthFailure(e.toString()));
+      }
+    }
+
     final completer = Completer<Either<Failure, PhoneVerificationData>>();
 
     try {
       if (kDebugMode) {
-        debugPrint(
-          '📲 [AuthRepositoryImpl] Starting verification for: $phoneNumber',
-        );
+        debugPrint('📲 [AuthRepositoryImpl] Starting mobile phone verification');
       }
 
       await _firebaseAuth.verifyPhoneNumber(
@@ -236,20 +267,29 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, UserModel>> signInWithPhoneNumber({
     required String verificationId,
     required String smsCode,
+    String? fullName,
   }) async {
     try {
       if (kDebugMode) {
         debugPrint('🔑 [AuthRepositoryImpl] Signing in with SMS code');
       }
 
-      final credential = PhoneAuthProvider.credential(
-        verificationId: verificationId,
-        smsCode: smsCode,
-      );
-
-      final userCredential = await _firebaseAuth.signInWithCredential(
-        credential,
-      );
+      final UserCredential userCredential;
+      if (useWebPhoneAuth) {
+        final confirmation = _webConfirmationResults.remove(verificationId);
+        if (confirmation == null) {
+          return const Left(AuthFailure(AppStrings.authOtpSessionExpired));
+        }
+        userCredential = await confirmation.confirm(smsCode);
+      } else {
+        final credential = PhoneAuthProvider.credential(
+          verificationId: verificationId,
+          smsCode: smsCode,
+        );
+        userCredential = await _firebaseAuth.signInWithCredential(
+          credential,
+        );
+      }
       final firebaseUser = userCredential.user;
 
       if (firebaseUser == null) {
@@ -257,12 +297,63 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       // Check Firestore (Rule: Must use databaseId: 'elajtech')
-      final doc = await _firestore
+      final userRef = _firestore
           .collection(AppConstants.collections.users)
-          .doc(firebaseUser.uid)
-          .get();
+          .doc(firebaseUser.uid);
+      final doc = await userRef.get();
 
       if (!doc.exists || doc.data() == null) {
+        final trimmedName = fullName?.trim();
+        if (trimmedName != null && trimmedName.isNotEmpty) {
+          final newPatient = UserModel(
+            id: firebaseUser.uid,
+            email: '',
+            fullName: trimmedName,
+            userType: UserType.patient,
+            phoneNumber: firebaseUser.phoneNumber ?? '',
+            createdAt: DateTime.now(),
+          );
+          final payload = <String, dynamic>{
+            ...newPatient.toJson(),
+            'createdAt': FieldValue.serverTimestamp(),
+          };
+          await userRef.set(payload);
+
+          if (kDebugMode) {
+            debugPrint(
+              '✅ [AuthRepositoryImpl] Created phone-only patient profile uid=${firebaseUser.uid}',
+            );
+          }
+
+          try {
+            await firebaseUser.updateDisplayName(trimmedName);
+          } on Exception catch (e) {
+            if (kDebugMode) {
+              debugPrint(
+                '⚠️ [AuthRepositoryImpl] updateDisplayName skipped: $e',
+              );
+            }
+          }
+
+          try {
+            final fcmToken = await _fcmService.getToken();
+            if (fcmToken != null) {
+              await userRef.update({
+                'fcmToken': fcmToken,
+                'fcmTokenUpdatedAt': FieldValue.serverTimestamp(),
+              });
+            }
+          } on Exception catch (e) {
+            if (kDebugMode) {
+              debugPrint(
+                '⚠️ [AuthRepositoryImpl] Failed to update FCM token during phone sign-up: $e',
+              );
+            }
+          }
+
+          return Right(newPatient);
+        }
+
         if (kDebugMode) {
           debugPrint(
             '❌ [AuthRepositoryImpl] No Firestore doc for uid=${firebaseUser.uid}',

@@ -90,6 +90,7 @@ class _CapturingAuthRepository implements AuthRepository {
   Future<Either<Failure, UserModel>> signInWithPhoneNumber({
     required String verificationId,
     required String smsCode,
+    String? fullName,
   }) async => const Left(ServerFailure('Not used in this test'));
 
   @override

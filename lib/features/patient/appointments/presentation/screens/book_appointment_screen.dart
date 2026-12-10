@@ -7,6 +7,7 @@ import 'package:elajtech/core/services/assessment_referral_tracking_service.dart
 import 'package:elajtech/core/services/notification_service.dart';
 import 'package:elajtech/core/services/server_time_service.dart';
 import 'package:elajtech/core/utils/timezone_helper.dart';
+import 'package:elajtech/features/auth/presentation/widgets/guest_auth_prompt.dart';
 import 'package:elajtech/features/auth/providers/auth_provider.dart';
 import 'package:elajtech/features/patient/self_assessment/data/models/quiz_models.dart';
 import 'package:elajtech/shared/models/user_model.dart';
@@ -430,6 +431,18 @@ class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(authProvider).user;
+    if (user == null || !user.isActive) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('حجز موعد')),
+        body: const GuestAuthPrompt(
+          title: 'تسجيل الدخول مطلوب',
+          message: 'يرجى تسجيل الدخول أو إنشاء حساب لإتمام حجز الموعد',
+          icon: Icons.calendar_today_outlined,
+        ),
+      );
+    }
+
     final isPaymentEnabled = ref.watch(isPaymentEnabledProvider);
     return FeatureErrorBoundary(
       screenName: 'BookAppointmentScreen',

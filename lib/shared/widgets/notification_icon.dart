@@ -56,13 +56,14 @@ class NotificationIcon extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Auth-safety: never use ! on authProvider user
     final effectiveUserId = userId ?? ref.watch(authProvider).user?.id;
+    if (effectiveUserId == null || effectiveUserId.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final iconColor = color ?? Theme.of(context).iconTheme.color ?? AppColors.textPrimaryLight;
 
     final iconWidget = StreamBuilder<List<NotificationModel>>(
-      stream: effectiveUserId != null && effectiveUserId.isNotEmpty
-          ? GetIt.I<NotificationRepository>().getNotificationsStream(effectiveUserId)
-          : Stream.value(const <NotificationModel>[]),
+      stream: GetIt.I<NotificationRepository>().getNotificationsStream(effectiveUserId),
       builder: (context, snapshot) {
         var unreadCount = 0;
         if (snapshot.hasData) {

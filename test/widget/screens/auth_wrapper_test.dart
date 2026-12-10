@@ -260,15 +260,39 @@ void main() {
     );
   }
 
+  Widget createLoginTestWidget(AuthNotifier notifier) {
+    return ProviderScope(
+      overrides: [
+        authProvider.overrideWith((ref) => notifier),
+        adminDashboardProvider.overrideWith(
+          (ref) => const Scaffold(body: Text('Admin Dashboard')),
+        ),
+        doctorDashboardProvider.overrideWith(
+          (ref) => const Scaffold(body: Text('Doctor Dashboard')),
+        ),
+        patientDashboardProvider.overrideWith(
+          (ref) => const Scaffold(body: Text('Patient Dashboard')),
+        ),
+      ],
+      child: const MaterialApp(
+        home: LoginScreen(),
+      ),
+    );
+  }
+
   group('AuthWrapper Routing - Base Roles', () {
-    testWidgets('should show LoginScreen when unauthenticated', (tester) async {
-      final notifier = FakeAuthNotifier(AuthState());
+    testWidgets(
+      'should show PatientMainScreen (Guest Mode) when unauthenticated',
+      (tester) async {
+        final notifier = FakeAuthNotifier(AuthState());
 
-      await tester.pumpWidget(createTestWidget(notifier));
-      await tester.pump(); // Immediate build
+        await tester.pumpWidget(createTestWidget(notifier));
+        await tester.pump(); // Immediate build
 
-      expect(find.byType(LoginScreen), findsOneWidget);
-    });
+        expect(find.text('Patient Dashboard'), findsOneWidget);
+        expect(find.byType(LoginScreen), findsNothing);
+      },
+    );
 
     testWidgets('should show AdminDashboardScreen for admin user', (
       tester,
@@ -328,7 +352,7 @@ void main() {
             },
       );
 
-      await tester.pumpWidget(createTestWidget(notifier));
+      await tester.pumpWidget(createLoginTestWidget(notifier));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextFormField).first, user.email);
@@ -353,7 +377,7 @@ void main() {
             },
       );
 
-      await tester.pumpWidget(createTestWidget(notifier));
+      await tester.pumpWidget(createLoginTestWidget(notifier));
       await tester.pumpAndSettle();
 
       await tester.enterText(

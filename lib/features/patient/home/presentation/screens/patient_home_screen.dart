@@ -9,6 +9,7 @@ import 'package:elajtech/core/constants/medical_specializations.dart';
 import 'package:elajtech/core/constants/specialty_constants.dart';
 import 'package:elajtech/core/services/pwa_install_service.dart';
 import 'package:elajtech/core/widgets/web_notify_banner.dart';
+import 'package:elajtech/features/auth/presentation/helpers/guest_auth_guard.dart';
 import 'package:elajtech/features/auth/providers/auth_provider.dart';
 import 'package:elajtech/features/patient/appointments/presentation/screens/select_doctor_for_appointment_screen.dart';
 import 'package:elajtech/features/packages/presentation/pages/package_categories_page.dart';
@@ -211,45 +212,81 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                             fit: BoxFit.contain,
                             semanticLabel: AppStrings.appName,
                           ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.calendar_month_outlined,
-                                  color: Colors.white,
+                          if (user != null)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.calendar_month_outlined,
+                                    color: Colors.white,
+                                  ),
+                                  onPressed: () async {
+                                    await Navigator.push<void>(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (context) =>
+                                            const AppointmentsManagementScreen(),
+                                      ),
+                                    );
+                                  },
+                                  tooltip: 'مواعيدي',
                                 ),
-                                onPressed: () async {
-                                  await Navigator.push<void>(
-                                    context,
-                                    MaterialPageRoute<void>(
-                                      builder: (context) => const AppointmentsManagementScreen(),
-                                    ),
-                                  );
-                                },
-                                tooltip: 'مواعيدي',
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.person_outline,
-                                  color: Colors.white,
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.person_outline,
+                                    color: Colors.white,
+                                  ),
+                                  onPressed: () async {
+                                    await PatientNavigationHelper.openProfile(
+                                      context,
+                                    );
+                                  },
+                                  tooltip: 'الملف الشخصي',
                                 ),
-                                onPressed: () async {
-                                  await PatientNavigationHelper.openProfile(context);
-                                },
-                                tooltip: 'الملف الشخصي',
-                              ),
-                              const NotificationIcon(
+                                const NotificationIcon(
+                                  color: Colors.white,
+                                  borderColor: Colors.white,
+                                ),
+                              ],
+                            )
+                          else
+                            TextButton.icon(
+                              onPressed: () async {
+                                await ensureAuthenticated(context, ref);
+                              },
+                              icon: const Icon(
+                                Icons.login_rounded,
                                 color: Colors.white,
-                                borderColor: Colors.white,
+                                size: 18,
                               ),
-                            ],
-                          ),
+                              label: const Text(
+                                'تسجيل الدخول',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.18,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
                     Text(
-                      'مرحباً ${(user?.fullName ?? '').trim().split(' ').first} 👋',
+                      user != null
+                          ? 'مرحباً ${user.fullName.trim().split(' ').first} 👋'
+                          : 'أهلاً بك في أندروكير 👋',
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -310,7 +347,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                 ),
               ),
 
-              const WebNotifyBanner(),
+              if (user != null) const WebNotifyBanner(),
               if (kIsWeb && _showInstallBanner)
                 InstallAppBanner(
                   isIos: PwaInstallService.instance.isIos,
@@ -368,6 +405,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                           title: AppStrings.medicalScreening,
                           color: Colors.purple,
                           onTap: () async {
+                            final allowed = await ensureAuthenticated(
+                              context,
+                              ref,
+                              reasonMessage:
+                                  'يرجى تسجيل الدخول لإجراء الفحص الطبي المبدئي',
+                            );
+                            if (!allowed || !context.mounted) return;
                             await Navigator.push<void>(
                               context,
                               MaterialPageRoute<void>(
@@ -396,6 +440,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                         title: AppStrings.myDevices,
                         color: Colors.indigo,
                         onTap: () async {
+                          final allowed = await ensureAuthenticated(
+                            context,
+                            ref,
+                            reasonMessage:
+                                'يرجى تسجيل الدخول للاطلاع على أجهزتك الطبية',
+                          );
+                          if (!allowed || !context.mounted) return;
                           await PatientNavigationHelper.openMedicalRecords(
                             context,
                             initialIndex: 4,
@@ -436,6 +487,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                         title: AppStrings.myLabTests,
                         color: Colors.teal,
                         onTap: () async {
+                          final allowed = await ensureAuthenticated(
+                            context,
+                            ref,
+                            reasonMessage:
+                                'يرجى تسجيل الدخول للاطلاع على فحوصاتك المخبرية',
+                          );
+                          if (!allowed || !context.mounted) return;
                           await PatientNavigationHelper.openMedicalRecords(
                             context,
                             initialIndex: 2,
@@ -478,6 +536,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                         semanticsLabel:
                             'السجل الطبي، يفتح صفحة السجل الطبي للمريض',
                         onTap: () async {
+                          final allowed = await ensureAuthenticated(
+                            context,
+                            ref,
+                            reasonMessage:
+                                'يرجى تسجيل الدخول للاطلاع على سجلك الطبي',
+                          );
+                          if (!allowed || !context.mounted) return;
                           await PatientNavigationHelper.openMedicalRecords(
                             context,
                           );
@@ -493,6 +558,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                         semanticsLabel:
                             'اختبر صحتك الجنسية، يفتح صفحة التقييم الذاتي',
                         onTap: () async {
+                          final allowed = await ensureAuthenticated(
+                            context,
+                            ref,
+                            reasonMessage:
+                                'يرجى تسجيل الدخول لإجراء التقييم الذاتي',
+                          );
+                          if (!allowed || !context.mounted) return;
                           await PatientNavigationHelper.openSelfAssessment(
                             context,
                           );
@@ -517,6 +589,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                           title: AppStrings.medicalScreening,
                           color: Colors.purple,
                           onTap: () async {
+                            final allowed = await ensureAuthenticated(
+                              context,
+                              ref,
+                              reasonMessage:
+                                  'يرجى تسجيل الدخول لإجراء الفحص الطبي المبدئي',
+                            );
+                            if (!allowed || !context.mounted) return;
                             await Navigator.push<void>(
                               context,
                               MaterialPageRoute<void>(
@@ -535,6 +614,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                           color: AppColors.primary,
                           semanticsLabel: 'باقاتي، يفتح صفحة الباقات الخاصة بك',
                           onTap: () async {
+                            final allowed = await ensureAuthenticated(
+                              context,
+                              ref,
+                              reasonMessage:
+                                  'يرجى تسجيل الدخول للاطلاع على باقاتك',
+                            );
+                            if (!allowed || !context.mounted) return;
                             await PatientNavigationHelper.openMyPackages(context);
                           },
                         ),
@@ -888,6 +974,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                         ),
                         TextButton(
                           onPressed: () async {
+                            final allowed = await ensureAuthenticated(
+                              context,
+                              ref,
+                              reasonMessage:
+                                  'يرجى تسجيل الدخول لإجراء التقييم الذاتي',
+                            );
+                            if (!allowed || !context.mounted) return;
                             await Navigator.push<void>(
                               context,
                               MaterialPageRoute<void>(
@@ -903,6 +996,13 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                     const SizedBox(height: 16),
                     InkWell(
                       onTap: () async {
+                        final allowed = await ensureAuthenticated(
+                          context,
+                          ref,
+                          reasonMessage:
+                              'يرجى تسجيل الدخول لإجراء التقييم الذاتي',
+                        );
+                        if (!allowed || !context.mounted) return;
                         await Navigator.push<void>(
                           context,
                           MaterialPageRoute(

@@ -158,6 +158,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _authRepository;
   StreamSubscription<dynamic>? _authSubscription;
   bool _skipAutoBiometric = false;
+  bool _isCompletingPhoneAuth = false;
 
   void _initAuthListener() {
     _authSubscription = _authRepository.authStateChanges.listen((firebaseUser) async {
@@ -165,6 +166,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         debugPrint('🔄 [AuthNotifier] authStateChanges emitted: user=${firebaseUser?.uid}');
       }
       if (firebaseUser != null) {
+        if (_isCompletingPhoneAuth) return;
         await _checkCurrentUser();
       } else {
         if (mounted) {
@@ -374,9 +376,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> startPhoneVerification(String phoneNumber) async {
     state = state.copyWith(isPhoneLoading: true, clearPhoneError: true);
     if (kDebugMode) {
-      debugPrint(
-        '📲 [AuthProvider] Starting phone verification for: $phoneNumber',
-      );
+      debugPrint('📲 [AuthProvider] Starting phone verification');
     }
 
     final result = await _authRepository.verifyPhoneNumber(
@@ -418,7 +418,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   /// التحقق من رمز SMS
-  Future<void> verifyOtp(String smsCode, [UserType? requestedType]) async {
+  Future<void> verifyOtp(
+    String smsCode, [
+    UserType? requestedType,
+    String? fullName,
+  ]) async {
     // If verificationId is missing (e.g. app restart), we can't proceed
     if (state.verificationId == null) {
       state = state.copyWith(
@@ -428,31 +432,37 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
 
     state = state.copyWith(isPhoneLoading: true, clearPhoneError: true);
+    _isCompletingPhoneAuth = true;
 
-    final result = await _authRepository.signInWithPhoneNumber(
-      verificationId: state.verificationId!,
-      smsCode: smsCode,
-    );
+    try {
+      final result = await _authRepository.signInWithPhoneNumber(
+        verificationId: state.verificationId!,
+        smsCode: smsCode,
+        fullName: fullName,
+      );
 
-    await result.fold(
-      (failure) async {
-        if (kDebugMode) {
-          debugPrint(
-            '❌ [AuthProvider] OTP verification failed: ${failure.message}',
+      await result.fold(
+        (failure) async {
+          if (kDebugMode) {
+            debugPrint(
+              '❌ [AuthProvider] OTP verification failed: ${failure.message}',
+            );
+          }
+          state = state.copyWith(
+            isPhoneLoading: false,
+            phoneAuthErrorMessage: failure.message,
           );
-        }
-        state = state.copyWith(
-          isPhoneLoading: false,
-          phoneAuthErrorMessage: failure.message,
-        );
-      },
-      (user) async {
-        if (kDebugMode) {
-          debugPrint('✅ [AuthProvider] OTP verified successfully');
-        }
-        await _handleLoginSuccess(user, requestedType);
-      },
-    );
+        },
+        (user) async {
+          if (kDebugMode) {
+            debugPrint('✅ [AuthProvider] OTP verified successfully');
+          }
+          await _handleLoginSuccess(user, requestedType);
+        },
+      );
+    } finally {
+      _isCompletingPhoneAuth = false;
+    }
   }
 
   /// معالجة نجاح تسجيل الدخول (فحص الحساب والنوع والخدمات)

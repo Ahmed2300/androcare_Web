@@ -14,9 +14,17 @@ class OtpVerificationScreen extends ConsumerStatefulWidget {
     required this.phoneNumber,
     super.key,
     this.requestedUserType,
+    this.fullName,
+    this.returnOnSuccess = false,
   });
   final String phoneNumber;
   final UserType? requestedUserType;
+
+  /// Optional full name for auto-creating a new patient profile on first OTP sign-up.
+  final String? fullName;
+
+  /// Whether to pop with `true` on successful authentication instead of clearing the stack.
+  final bool returnOnSuccess;
 
   @override
   ConsumerState<OtpVerificationScreen> createState() =>
@@ -49,6 +57,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
           .verifyOtp(
             _otpController.text.trim(),
             widget.requestedUserType,
+            widget.fullName,
           );
 
       if (mounted) {
@@ -64,8 +73,12 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
         } else if (authState.error != null) {
           ToastUtils.showError(context, authState.error!);
         } else if (authState.isAuthenticated) {
-          // Success! Navigation is handled by AuthWrapper.
-          Navigator.of(context).popUntil((route) => route.isFirst);
+          // Success! Return to caller or root AuthWrapper.
+          if (widget.returnOnSuccess) {
+            Navigator.of(context).pop(true);
+          } else {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          }
         }
       }
     }

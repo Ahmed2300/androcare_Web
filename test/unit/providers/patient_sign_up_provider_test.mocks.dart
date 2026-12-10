@@ -78,6 +78,7 @@ class MockAuthRepository extends _i1.Mock implements _i3.AuthRepository {
   _i4.Future<_i2.Either<_i6.Failure, _i8.UserModel>> signInWithPhoneNumber({
     required String? verificationId,
     required String? smsCode,
+    String? fullName,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -86,6 +87,7 @@ class MockAuthRepository extends _i1.Mock implements _i3.AuthRepository {
           {
             #verificationId: verificationId,
             #smsCode: smsCode,
+            #fullName: fullName,
           },
         ),
         returnValue: _i4.Future<_i2.Either<_i6.Failure, _i8.UserModel>>.value(
@@ -97,6 +99,7 @@ class MockAuthRepository extends _i1.Mock implements _i3.AuthRepository {
             {
               #verificationId: verificationId,
               #smsCode: smsCode,
+              #fullName: fullName,
             },
           ),
         )),

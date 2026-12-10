@@ -1,9 +1,11 @@
 import 'package:elajtech/core/constants/app_colors.dart';
 import 'package:elajtech/core/constants/app_strings.dart';
 import 'package:elajtech/core/utils/validators.dart';
+import 'package:elajtech/features/auth/presentation/screens/otp_verification_screen.dart';
+import 'package:elajtech/features/auth/presentation/screens/phone_login_screen.dart';
 import 'package:elajtech/features/auth/providers/auth_provider.dart';
 import 'package:elajtech/features/register/presentation/screens/doctor_register_screen.dart';
-import 'package:elajtech/features/register/presentation/screens/sign_up_otp_screen.dart';
+import 'package:elajtech/shared/models/user_model.dart';
 import 'package:elajtech/shared/utils/toast_utils.dart';
 import 'package:elajtech/shared/widgets/custom_button.dart';
 import 'package:elajtech/shared/widgets/custom_text_field.dart';
@@ -11,9 +13,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Patient Register Screen - شاشة تسجيل المريض الجديد
+/// Patient Register Screen - شاشة تسجيل المريض الجديد بالاسم والموبايل ورمز OTP
 class PatientRegisterScreen extends ConsumerStatefulWidget {
-  const PatientRegisterScreen({super.key});
+  const PatientRegisterScreen({
+    super.key,
+    this.returnOnSuccess = false,
+  });
+
+  /// Whether to pop with `true` after successful OTP verification.
+  final bool returnOnSuccess;
 
   @override
   ConsumerState<PatientRegisterScreen> createState() =>
@@ -24,10 +32,6 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _usernameController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
 
   bool _agreedToTerms = false;
   bool _isLoading = false;
@@ -36,16 +40,12 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
   void dispose() {
     _fullNameController.dispose();
     _phoneController.dispose();
-    _emailController.dispose();
-    _usernameController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
     super.dispose();
   }
 
   /// Clears the provider error before each attempt.
   void _clearError() {
-    ref.read(authProvider.notifier).clearSignUpError();
+    ref.read(authProvider.notifier).clearPhoneError();
   }
 
   /// Shows an error toast with [message].
@@ -63,41 +63,42 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
 
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
 
     try {
-      // Step 1: Create email account + send OTP
-      await ref
-          .read(authProvider.notifier)
-          .startSignUpWithEmailAndPhone(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-            fullName: _fullNameController.text.trim(),
-            phoneNumber: _phoneController.text.trim(),
-            username: _usernameController.text.trim(),
-          );
+      final phoneNumber = _phoneController.text.trim();
+      final fullName = _fullNameController.text.trim();
+
+      await ref.read(authProvider.notifier).startPhoneVerification(phoneNumber);
 
       if (!mounted) return;
 
       final authState = ref.read(authProvider);
 
-      if (authState.signUpError != null) {
-        _showError(authState.signUpError!);
+      if (authState.phoneAuthErrorMessage != null) {
+        _showError(authState.phoneAuthErrorMessage!);
         return;
       }
 
-      // Step 2: Navigate to OTP screen (phone number already in provider state)
-      if (authState.signUpVerificationId != null) {
-        await Navigator.push<void>(
+      if (authState.verificationId != null) {
+        final verified = await Navigator.push<bool>(
           context,
-          MaterialPageRoute<void>(
-            builder: (_) => const SignUpOtpScreen(),
+          MaterialPageRoute<bool>(
+            builder: (_) => OtpVerificationScreen(
+              phoneNumber: phoneNumber,
+              fullName: fullName,
+              requestedUserType: UserType.patient,
+              returnOnSuccess: widget.returnOnSuccess,
+            ),
           ),
         );
+        if ((verified ?? false) && widget.returnOnSuccess && mounted) {
+          Navigator.of(context).pop(true);
+        }
       }
     } on Exception catch (e) {
       if (mounted) {
-        // Extract a readable message from the exception if possible.
         final msg = e.toString().contains(':')
             ? e.toString().split(':').last.trim()
             : 'فشل التسجيل. يرجى المحاولة مرة أخرى.';
@@ -157,7 +158,7 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
               const SizedBox(height: 8),
 
               Text(
-                'املأ البيانات التالية للتسجيل',
+                'سجّل بالاسم ورقم الموبايل وسيتم إرسال رمز تحقق (OTP)',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF64748B),
                   fontWeight: FontWeight.w500,
@@ -240,7 +241,7 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Grouped Form Card: Account Info
+              // Grouped Form Card: Account Info (Name + Phone only)
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -278,71 +279,6 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
                       validator: Validators.phoneNumber,
                       textDirection: TextDirection.ltr,
                     ),
-                    const SizedBox(height: 16),
-
-                    // Email
-                    CustomTextField(
-                      label: AppStrings.email,
-                      hint: 'example@email.com',
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      prefixIcon: Icons.email_outlined,
-                      validator: Validators.email,
-                      textDirection: TextDirection.ltr,
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Username
-                    CustomTextField(
-                      label: AppStrings.username,
-                      hint: 'اختر اسم مستخدم',
-                      controller: _usernameController,
-                      prefixIcon: Icons.alternate_email,
-                      validator: Validators.username,
-                      textDirection: TextDirection.ltr,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Grouped Form Card: Security
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    // Password
-                    CustomTextField(
-                      label: AppStrings.password,
-                      controller: _passwordController,
-                      obscureText: true,
-                      prefixIcon: Icons.lock_outline,
-                      validator: Validators.password,
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Confirm Password
-                    CustomTextField(
-                      label: AppStrings.confirmPassword,
-                      controller: _confirmPasswordController,
-                      obscureText: true,
-                      prefixIcon: Icons.lock_outline,
-                      validator: (value) => Validators.confirmPassword(
-                        value,
-                        _passwordController.text,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -363,7 +299,6 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
                   ],
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     CupertinoSwitch(
                       value: _agreedToTerms,
@@ -431,7 +366,20 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
                       minimumSize: const Size(48, 48),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                     ),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () async {
+                      final result = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute<bool>(
+                          builder: (context) => PhoneLoginScreen(
+                            returnOnSuccess: widget.returnOnSuccess,
+                          ),
+                        ),
+                      );
+                      if ((result ?? false) && widget.returnOnSuccess && mounted) {
+                        if (!context.mounted) return;
+                        Navigator.of(context).pop(true);
+                      }
+                    },
                     child: const Text(
                       AppStrings.login,
                       style: TextStyle(
@@ -453,7 +401,7 @@ class _PatientRegisterScreenState extends ConsumerState<PatientRegisterScreen> {
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: CustomButton(
-          text: AppStrings.register,
+          text: 'إرسال رمز التحقق (OTP)',
           onPressed: _isLoading ? null : _handleRegister,
           isLoading: _isLoading,
           height: 52,

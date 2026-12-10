@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:elajtech/core/constants/app_colors.dart';
 import 'package:elajtech/core/services/assessment_referral_tracking_service.dart';
 import 'package:elajtech/core/theme/apple_design.dart';
+import 'package:elajtech/features/auth/presentation/helpers/guest_auth_guard.dart';
 import 'package:elajtech/features/patient/appointments/presentation/screens/book_appointment_screen.dart';
 import 'package:elajtech/features/patient/home/presentation/widgets/doctor_card.dart';
 import 'package:elajtech/features/patient/self_assessment/data/models/quiz_models.dart';
@@ -255,6 +256,14 @@ class _SelectDoctorForAppointmentScreenState
                       padding: const EdgeInsets.only(bottom: 16),
                       child: InkWell(
                         onTap: () async {
+                          final allowed = await ensureAuthenticated(
+                            context,
+                            ref,
+                            reasonMessage:
+                                'يرجى تسجيل الدخول أو إنشاء حساب لإتمام حجز الموعد',
+                          );
+                          if (!allowed || !context.mounted) return;
+
                           final navigator = Navigator.of(context);
                           final referralContext = widget.referralContext;
                           if (referralContext != null) {
@@ -269,7 +278,7 @@ class _SelectDoctorForAppointmentScreenState
                               },
                             );
                           }
-                          if (!mounted) {
+                          if (!context.mounted) {
                             return;
                           }
 
@@ -278,7 +287,7 @@ class _SelectDoctorForAppointmentScreenState
                           final hasClinic = types.contains('clinic');
 
                           if (hasVideo && hasClinic) {
-                            if (!mounted) return;
+                            if (!context.mounted) return;
                             await showDialog<void>(
                               context: context,
                               builder: (context) => AlertDialog(

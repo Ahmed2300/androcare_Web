@@ -914,6 +914,58 @@ void main() {
       expect(state.isAuthenticated, false);
       expect(state.phoneAuthErrorMessage, errorMessage);
     });
+
+    test('verifyOtp should forward fullName for new patient registration', () async {
+      // Arrange
+      const verificationId = 'v_new';
+      const smsCode = '123456';
+      const fullName = 'أحمد علي';
+      final patientUser = UserFixtures.createPatient(
+        id: 'u_new',
+        fullName: fullName,
+        email: '',
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          authProvider.overrideWith(
+            (ref) => AuthNotifier(mockAuthRepository)
+              ..state = AuthState(
+                verificationId: verificationId,
+              ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      when(
+        mockAuthRepository.getCurrentUser(),
+      ).thenAnswer((_) async => const Left(ServerFailure('No user')));
+      when(
+        mockAuthRepository.signInWithPhoneNumber(
+          verificationId: verificationId,
+          smsCode: smsCode,
+          fullName: fullName,
+        ),
+      ).thenAnswer((_) async => Right(patientUser));
+
+      // Act
+      await container
+          .read(authProvider.notifier)
+          .verifyOtp(smsCode, UserType.patient, fullName);
+
+      // Assert
+      final state = container.read(authProvider);
+      expect(state.isAuthenticated, true);
+      expect(state.user?.fullName, fullName);
+      verify(
+        mockAuthRepository.signInWithPhoneNumber(
+          verificationId: verificationId,
+          smsCode: smsCode,
+          fullName: fullName,
+        ),
+      ).called(1);
+    });
   });
 
   group('AuthProvider - Account Status and Role Validation', () {

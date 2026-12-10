@@ -15,7 +15,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Login Screen - شاشة تسجيل الدخول
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({
+    super.key,
+    this.returnOnSuccess = false,
+  });
+
+  /// Whether to pop with `true` after successful authentication instead of replacing the stack.
+  final bool returnOnSuccess;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -106,12 +112,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// Handles phone login navigation.
   Future<void> _handlePhoneLogin() async {
     FocusScope.of(context).unfocus();
-    await Navigator.push<void>(
+    final verified = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<void>(
-        builder: (context) => const PhoneLoginScreen(),
+      MaterialPageRoute<bool>(
+        builder: (context) => PhoneLoginScreen(
+          returnOnSuccess: widget.returnOnSuccess,
+        ),
       ),
     );
+    if ((verified ?? false) && widget.returnOnSuccess && mounted) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   @override
@@ -172,13 +183,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
       );
 
+      if (widget.returnOnSuccess) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+
       await Navigator.of(context).pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(builder: (_) => const AuthWrapper()),
         (_) => false,
       );
     });
 
+    final canPop = Navigator.of(context).canPop();
+
     return Scaffold(
+      appBar: canPop
+          ? AppBar(
+              title: const Text(AppStrings.login),
+            )
+          : null,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -350,12 +373,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                       ),
                       onPressed: () async {
-                        await Navigator.push<void>(
+                        final registered = await Navigator.push<bool>(
                           context,
-                          MaterialPageRoute<void>(
-                            builder: (context) => const PatientRegisterScreen(),
+                          MaterialPageRoute<bool>(
+                            builder: (context) => PatientRegisterScreen(
+                              returnOnSuccess: widget.returnOnSuccess,
+                            ),
                           ),
                         );
+                        if ((registered ?? false) &&
+                            widget.returnOnSuccess &&
+                            mounted) {
+                          if (!context.mounted) return;
+                          Navigator.of(context).pop(true);
+                        }
                       },
                       child: const Text(
                         AppStrings.register,

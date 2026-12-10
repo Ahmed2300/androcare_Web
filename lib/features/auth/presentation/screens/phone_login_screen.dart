@@ -1,8 +1,10 @@
 import 'package:elajtech/core/constants/app_colors.dart';
 import 'package:elajtech/core/constants/app_strings.dart';
 import 'package:elajtech/core/utils/validators.dart';
+import 'package:elajtech/features/auth/presentation/screens/login_screen.dart';
 import 'package:elajtech/features/auth/presentation/screens/otp_verification_screen.dart';
 import 'package:elajtech/features/auth/providers/auth_provider.dart';
+import 'package:elajtech/features/register/presentation/screens/patient_register_screen.dart';
 import 'package:elajtech/shared/utils/toast_utils.dart';
 import 'package:elajtech/shared/models/user_model.dart';
 import 'package:elajtech/shared/widgets/custom_button.dart';
@@ -15,8 +17,12 @@ class PhoneLoginScreen extends ConsumerStatefulWidget {
   const PhoneLoginScreen({
     super.key,
     this.requestedUserType,
+    this.returnOnSuccess = false,
   });
   final UserType? requestedUserType;
+
+  /// Whether to pop with `true` after successful authentication.
+  final bool returnOnSuccess;
 
   @override
   ConsumerState<PhoneLoginScreen> createState() => _PhoneLoginScreenState();
@@ -54,15 +60,19 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
           ToastUtils.showError(context, authState.phoneAuthErrorMessage!);
         } else if (authState.verificationId != null) {
           // Navigate to OTP screen
-          await Navigator.push<void>(
+          final verified = await Navigator.push<bool>(
             context,
-            MaterialPageRoute<void>(
+            MaterialPageRoute<bool>(
               builder: (context) => OtpVerificationScreen(
                 phoneNumber: phoneNumber,
                 requestedUserType: widget.requestedUserType,
+                returnOnSuccess: widget.returnOnSuccess,
               ),
             ),
           );
+          if ((verified ?? false) && widget.returnOnSuccess && mounted) {
+            Navigator.of(context).pop(true);
+          }
         }
       }
     }
@@ -170,6 +180,60 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Create new account link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('ليس لديك حساب؟'),
+                    TextButton(
+                      onPressed: () async {
+                        final result = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute<bool>(
+                            builder: (_) => PatientRegisterScreen(
+                              returnOnSuccess: widget.returnOnSuccess,
+                            ),
+                          ),
+                        );
+                        if ((result ?? false) &&
+                            widget.returnOnSuccess &&
+                            mounted) {
+                          if (!context.mounted) return;
+                          Navigator.of(context).pop(true);
+                        }
+                      },
+                      child: const Text(
+                        'إنشاء حساب جديد',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Doctors / Email login fallback
+                TextButton(
+                  onPressed: () async {
+                    final result = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute<bool>(
+                        builder: (_) => LoginScreen(
+                          returnOnSuccess: widget.returnOnSuccess,
+                        ),
+                      ),
+                    );
+                    if ((result ?? false) && widget.returnOnSuccess && mounted) {
+                      if (!context.mounted) return;
+                      Navigator.of(context).pop(true);
+                    }
+                  },
+                  child: const Text(
+                    'دخول الأطباء أو بالبريد الإلكتروني',
+                    style: TextStyle(color: AppColors.textSecondaryLight),
                   ),
                 ),
               ],

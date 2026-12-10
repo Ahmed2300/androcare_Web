@@ -18,6 +18,7 @@ import 'dart:async';
 import 'package:elajtech/core/constants/currency_constants.dart';
 import 'package:elajtech/core/network/connectivity_provider.dart';
 import 'package:elajtech/core/theme/apple_design.dart';
+import 'package:elajtech/features/auth/presentation/helpers/guest_auth_guard.dart';
 import 'package:elajtech/features/packages/domain/entities/package_entity.dart';
 import 'package:elajtech/features/packages/domain/entities/package_service_item.dart';
 import 'package:elajtech/features/packages/domain/failures/package_failures.dart'
@@ -222,6 +223,13 @@ class PackageDetailsPage extends ConsumerWidget {
             isPurchased: isPurchased,
             purchaseNotifierState: purchaseState,
             onPurchase: () async {
+              final allowed = await ensureAuthenticated(
+                context,
+                ref,
+                reasonMessage:
+                    'يرجى تسجيل الدخول أو إنشاء حساب لشراء الباقة',
+              );
+              if (!allowed || !context.mounted) return;
               final confirmed = await PurchaseConfirmationDialog.show(context);
               if (confirmed != true) return;
               await ref
@@ -1169,6 +1177,14 @@ class PackageDetailsBuyButton extends ConsumerWidget {
                 );
                 return;
               }
+
+              final allowed = await ensureAuthenticated(
+                context,
+                ref,
+                reasonMessage:
+                    'يرجى تسجيل الدخول أو إنشاء حساب لشراء الباقة',
+              );
+              if (!allowed || !context.mounted) return;
 
               // 1. Show purchase confirmation dialog
               final confirmed = await PurchaseConfirmationDialog.show(context);

@@ -104,10 +104,14 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper>
       return const AppLoadingScreen();
     }
 
-    // 4. المستخدم غير مسجل → شاشة تسجيل الدخول
+    // 4. المستخدم غير مسجل → وضع الضيف (تصفح الخدمات والأطباء بدون تسجيل دخول)
     if (!authState.isAuthenticated) {
-      if (kDebugMode) debugPrint('🧭 [AuthWrapper] navigation decision -> LoginScreen');
-      return const LoginScreen();
+      if (kDebugMode) {
+        debugPrint(
+          '🧭 [AuthWrapper] navigation decision -> PatientDashboard (Guest)',
+        );
+      }
+      return ref.watch(patientDashboardProvider);
     }
 
     // 4. حالة سباق: مسجل ولكن بيانات المستخدم لم تحمل بعد → شاشة التحميل

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:elajtech/core/navigation/web_back_guard.dart';
 import 'package:elajtech/core/theme/apple_design.dart';
+import 'package:elajtech/features/auth/presentation/widgets/guest_auth_prompt.dart';
+import 'package:elajtech/features/auth/providers/auth_provider.dart';
 import 'package:elajtech/features/patient/home/presentation/screens/doctors_list_screen.dart';
 import 'package:elajtech/features/patient/home/presentation/screens/patient_home_screen.dart';
 import 'package:elajtech/features/patient/medical_records/presentation/screens/medical_records_screen.dart';
@@ -50,14 +52,30 @@ class _PatientMainScreenState extends ConsumerState<PatientMainScreen> {
   }
 
   /// الحصول على قائمة الشاشات المتاحة
-  List<Widget> _getScreens() {
-    return widget.screensOverride ??
-        const [
-          PatientHomeScreen(), // 0: الرئيسية
-          DoctorsListScreen(), // 1: الأطباء
-          AppointmentsManagementScreen(), // 2: المواعيد
-          MedicalRecordsScreen(), // 3: السجل الطبي
-        ];
+  List<Widget> _getScreens({required bool isAuthenticated}) {
+    if (widget.screensOverride != null) {
+      return widget.screensOverride!;
+    }
+    return [
+      const PatientHomeScreen(), // 0: الرئيسية
+      const DoctorsListScreen(), // 1: الأطباء
+      if (isAuthenticated)
+        const AppointmentsManagementScreen() // 2: المواعيد
+      else
+        const GuestAuthPrompt(
+          title: 'مواعيدي',
+          message: 'سجّل دخولك لعرض وإدارة مواعيدك الطبية',
+          icon: Icons.calendar_today_outlined,
+        ),
+      if (isAuthenticated)
+        const MedicalRecordsScreen() // 3: السجل الطبي
+      else
+        const GuestAuthPrompt(
+          title: 'السجل الطبي',
+          message: 'سجّل دخولك للاطلاع على سجلك الطبي والوصفات',
+          icon: Icons.medical_information_outlined,
+        ),
+    ];
   }
 
   /// معالجة زر الرجوع الموحدة (موبايل وويب/PWA):
@@ -107,6 +125,10 @@ class _PatientMainScreenState extends ConsumerState<PatientMainScreen> {
   Widget build(BuildContext context) {
     // قراءة الفهرس من المزود المشترك حتى تستطيع أي شاشة فرعية التبديل برمجياً
     final selectedIndex = ref.watch(patientMainTabProvider);
+    final isAuthenticated = widget.screensOverride != null ||
+        ref.watch(
+          authProvider.select((s) => s.isAuthenticated && s.user != null),
+        );
 
     return PopScope(
       canPop: false,
@@ -128,7 +150,7 @@ class _PatientMainScreenState extends ConsumerState<PatientMainScreen> {
         // الشاشة الحالية
         body: IndexedStack(
           index: selectedIndex,
-          children: _getScreens(),
+          children: _getScreens(isAuthenticated: isAuthenticated),
         ),
 
         // شريط التنقل السفلي بشكل أكثر إحكاماً لتقليل الفراغ العلوي

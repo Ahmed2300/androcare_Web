@@ -98,6 +98,7 @@ class MockAuthRepository implements AuthRepository {
   Future<Either<Failure, UserModel>> signInWithPhoneNumber({
     required String verificationId,
     required String smsCode,
+    String? fullName,
   }) async {
     if (currentUser != null) {
       return Right(currentUser!);

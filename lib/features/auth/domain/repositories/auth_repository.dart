@@ -15,9 +15,13 @@ abstract class AuthRepository {
 
   /// تسجيل الدخول باستخدام بيانات اعتماد الهاتف (معرّف التحقق ورمز SMS).
   /// Signs in using phone credentials (verification ID and SMS code).
+  ///
+  /// When [fullName] is provided and no `users/{uid}` document exists yet,
+  /// creates a new patient profile automatically in Firestore.
   Future<Either<Failure, UserModel>> signInWithPhoneNumber({
     required String verificationId,
     required String smsCode,
+    String? fullName,
   });
 
   /// Sign Up with Email and Password

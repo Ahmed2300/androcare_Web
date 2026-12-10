@@ -1,6 +1,7 @@
 import 'package:timezone/data/latest.dart' as tz_data;
 
 import 'package:elajtech/core/constants/app_colors.dart';
+import 'package:elajtech/features/auth/presentation/widgets/guest_auth_prompt.dart';
 import 'package:elajtech/features/auth/providers/auth_provider.dart';
 import 'package:elajtech/features/patient/appointments/presentation/screens/book_appointment_screen.dart';
 import 'package:elajtech/shared/providers/payment_settings_provider.dart';
@@ -347,36 +348,11 @@ void main() {
           isVideoConsultation: true,
           // No authenticated user
         );
-
-        // Select a time slot first
-        await tester.pumpAndSettle();
-        final timeSlots = find.byType(InkWell);
-        if (timeSlots.evaluate().isNotEmpty) {
-          await tester.tap(timeSlots.first);
-          await tester.pumpAndSettle();
-        }
-
-        // Scroll to make confirm button visible
-        await tester.dragUntilVisible(
-          find.widgetWithText(CustomButton, 'تأكيد الحجز'),
-          find.byType(SingleChildScrollView),
-          const Offset(0, -100),
-        );
         await tester.pumpAndSettle();
 
-        // Try to confirm
-        final confirmButton = find.widgetWithText(CustomButton, 'تأكيد الحجز');
-        await tester.tap(confirmButton, warnIfMissed: false);
-        await tester.pumpAndSettle();
-
-        // Should show authentication error or prevent submission
-        // In test environment, the error might not appear immediately
-        expect(
-          find.text('يرجى تسجيل الدخول أولاً').evaluate().isNotEmpty ||
-              find.byType(SnackBar).evaluate().isNotEmpty ||
-              find.byType(BookAppointmentScreen).evaluate().isNotEmpty,
-          isTrue,
-        );
+        // Defensive route guard shows GuestAuthPrompt instead of booking form
+        expect(find.byType(GuestAuthPrompt), findsOneWidget);
+        expect(find.widgetWithText(CustomButton, 'تأكيد الحجز'), findsNothing);
       });
     });
 

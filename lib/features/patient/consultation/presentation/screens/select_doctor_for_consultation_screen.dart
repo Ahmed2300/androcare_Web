@@ -1,4 +1,5 @@
 import 'package:elajtech/core/constants/app_colors.dart';
+import 'package:elajtech/features/auth/presentation/helpers/guest_auth_guard.dart';
 import 'package:elajtech/features/patient/appointments/presentation/screens/book_appointment_screen.dart';
 import 'package:elajtech/features/patient/home/presentation/widgets/doctor_card.dart';
 import 'package:elajtech/shared/models/user_model.dart';
@@ -152,6 +153,14 @@ class _SelectDoctorForConsultationScreenState
                     padding: const EdgeInsets.only(bottom: 16),
                     child: InkWell(
                       onTap: () async {
+                        final allowed = await ensureAuthenticated(
+                          context,
+                          ref,
+                          reasonMessage:
+                              'يرجى تسجيل الدخول أو إنشاء حساب لإتمام حجز الموعد',
+                        );
+                        if (!allowed || !context.mounted) return;
+
                         await Navigator.push<void>(
                           context,
                           MaterialPageRoute<void>(

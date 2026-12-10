@@ -68,7 +68,8 @@ service cloud.firestore {
 
     // -- Users Collection --
     match /users/{userId} {
-      allow read: if isAuthenticated();
+      // Allow public read for doctor profiles (guest browsing); patients/admins require auth
+      allow read: if isAuthenticated() || resource.data.userType == 'doctor';
       allow create: if isAuthenticated();
       // Admin can update any user document (no field restrictions).
       allow update: if isAdmin();
@@ -348,13 +349,13 @@ service cloud.firestore {
     // R2 note: 'notes' field does NOT exist on packages documents.
     // ═══════════════════════════════════════════════════════════════════════════
     match /clinics/{clinicId} {
-      // Clinic meta — read-only for authenticated users
-      allow read: if isAuthenticated();
+      // Clinic meta — public read-only for guest & patient browsing
+      allow read: if true;
       allow write: if isAdmin();
 
       match /packages/{packageId} {
-        // Any authenticated user may read clinic packages (patient browsing)
-        allow read: if isAuthenticated();
+        // Public clinic packages browsable by guests and authenticated users
+        allow read: if true;
 
         // Only admin or doctor may create/update/delete packages
         allow create, update, delete: if isAuthenticated() && (isAdmin() || isDoctor());
