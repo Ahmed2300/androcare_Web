@@ -1,0 +1,28 @@
+{
+  "name": "initiateFawaterkPayment",
+  "description": "Callable Firebase Cloud Function that locks a doctor slot and creates a Fawaterak invoice payment link.",
+  "request": {
+    "type": "object",
+    "properties": {
+      "doctorId": { "type": "string" },
+      "patientId": { "type": "string" },
+      "date": { "type": "string", "format": "date-time" },
+      "timeSlot": { "type": "string" },
+      "fee": { "type": "number" },
+      "currency": { "type": "string", "enum": ["EGP", "SAR"] },
+      "isVideoConsultation": { "type": "boolean" },
+      "notes": { "type": "string", "nullable": true }
+    },
+    "required": ["doctorId", "patientId", "date", "timeSlot", "fee", "isVideoConsultation"]
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean" },
+      "appointmentId": { "type": "string" },
+      "paymentUrl": { "type": "string" },
+      "invoiceId": { "type": "number" }
+    },
+    "required": ["success", "appointmentId", "paymentUrl", "invoiceId"]
+  }
+}

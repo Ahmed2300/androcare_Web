@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="AndroCare360 — احجز موعدك الطبي وتواصل مع طبيبك أونلاين بسهولة وأمان.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0284C7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AndroCare360">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png?v=3"/>
+  <link rel="shortcut icon" href="favicon.ico?v=3"/>
+  <link rel="icon" href="favicon.ico?v=3"/>
+
+  <title>AndroCare360</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Preconnect to critical backends -->
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+  <link rel="dns-prefetch" href="https://download.agora.io">
+
+  <!-- reCAPTCHA Enterprise for Firebase App Check -->
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6LejbsItAAAAABolevs6XBxfYeTWkKMwpp1fkm6c" async></script>
+
+  <style>
+    /* ==========================================================================
+       AndroCare360 Design System Tokens (Light & Dark Mode)
+       ========================================================================== */
+    :root {
+      --sp-bg-base: #F8FAFC;
+      --sp-bg-gradient: radial-gradient(circle at 50% 42%, #F0F9FF 0%, #F8FAFC 65%, #F1F5F9 100%);
+      --sp-glow: rgba(2, 132, 199, 0.12);
+      --sp-brand: #0284C7;
+      --sp-brand-gradient: linear-gradient(135deg, #0284C7 0%, #38BDF8 100%);
+      --sp-navy: #0F172A;
+      --sp-slate: #475569;
+      --sp-card-bg: #FFFFFF;
+      --sp-card-border: rgba(2, 132, 199, 0.12);
+      --sp-card-shadow: 0 16px 36px -6px rgba(2, 132, 199, 0.18), 0 6px 16px -3px rgba(15, 23, 42, 0.05);
+      --sp-track: rgba(2, 132, 199, 0.14);
+      --sp-progress: linear-gradient(90deg, #0284C7, #38BDF8, #0284C7);
+      --sp-orbit-bg: rgba(2, 132, 199, 0.08);
+      --sp-orbit-stroke: #0284C7;
+      --sp-orbit-satellite: #38BDF8;
+      --sp-btn-bg: #0284C7;
+      --sp-btn-hover: #0369A1;
+      --sp-btn-text: #FFFFFF;
+      --sp-btn-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+      --sp-status-warn: #DC2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --sp-bg-base: #0B1220;
+        --sp-bg-gradient: radial-gradient(circle at 50% 42%, #101C36 0%, #0B1220 70%, #070B14 100%);
+        --sp-glow: rgba(56, 189, 248, 0.22);
+        --sp-brand: #38BDF8;
+        --sp-brand-gradient: linear-gradient(135deg, #38BDF8 0%, #7DD3FC 100%);
+        --sp-navy: #F8FAFC;
+        --sp-slate: #94A3B8;
+        --sp-card-bg: #FFFFFF;
+        --sp-card-border: rgba(56, 189, 248, 0.28);
+        --sp-card-shadow: 0 20px 45px -8px rgba(0, 0, 0, 0.65), 0 0 25px rgba(2, 132, 199, 0.3);
+        --sp-track: rgba(56, 189, 248, 0.18);
+        --sp-progress: linear-gradient(90deg, #0284C7, #38BDF8, #7DD3FC);
+        --sp-orbit-bg: rgba(56, 189, 248, 0.12);
+        --sp-orbit-stroke: #38BDF8;
+        --sp-orbit-satellite: #7DD3FC;
+        --sp-btn-bg: #0284C7;
+        --sp-btn-hover: #38BDF8;
+        --sp-btn-text: #FFFFFF;
+        --sp-btn-shadow: 0 4px 18px rgba(2, 132, 199, 0.55);
+        --sp-status-warn: #F87171;
+      }
+    }
+
+    /* Reset & Viewport containment (Fixes black strip & edge gaps) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--sp-bg-base);
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", "Tajawal", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+    }
+
+    flutter-view {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    /* reCAPTCHA badge position */
+    .grecaptcha-badge {
+      visibility: hidden !important;
+    }
+
+    /* Agora video players */
+    .agora_video_player {
+      width: 100% !important;
+      height: 100% !important;
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      overflow: hidden !important;
+      border-radius: inherit !important;
+    }
+    .agora_video_player video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
+      background-color: #000000 !important;
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      border-radius: inherit !important;
+    }
+    #agora-local-pip .agora_video_player video,
+    div[id*="local"] .agora_video_player video,
+    div[id*="pip"] .agora_video_player video {
+      object-fit: cover !important;
+    }
+
+    /* ==========================================================================
+       Pure Vanilla Splash Screen Styles (< 4KB, FCP < 50ms)
+       ========================================================================== */
+    .splash-container {
+      position: fixed;
+      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--sp-bg-gradient);
+      z-index: 99999;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px);
+      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Soft radial glow behind logo */
+    .splash-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 280px;
+      height: 280px;
+      margin-top: -160px;
+      margin-left: -140px;
+      background: radial-gradient(circle, var(--sp-glow) 0%, rgba(2, 132, 199, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Center Block */
+    .splash-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+    }
+
+    /* Logo & Orbit Wrapper */
+    .splash-logo-wrapper {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Thin gradient rotating arc ring */
+    .splash-orbit-svg {
+      position: absolute;
+      inset: 0;
+      width: 156px;
+      height: 156px;
+      pointer-events: none;
+      animation: orbitSpin 2.4s linear infinite;
+      transform-origin: center center;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Logo Card with gentle breathing pulse */
+    .splash-card {
+      width: 100px;
+      height: 100px;
+      border-radius: 24px;
+      background: var(--sp-card-bg);
+      border: 1px solid var(--sp-card-border);
+      box-shadow: var(--sp-card-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      animation: logoBreathe 2.4s ease-in-out infinite;
+      transform-origin: center center;
+    }
+
+    @keyframes logoBreathe {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.04);
+      }
+    }
+
+    .splash-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 24px;
+    }
+
+    /* Title */
+    .splash-title {
+      margin-top: 22px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--sp-navy);
+      line-height: 1.25;
+    }
+
+    /* Status text with smooth fade transitions */
+    .splash-status {
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--sp-slate);
+      min-height: 24px;
+      line-height: 1.5;
+      direction: rtl;
+      transition: opacity 0.2s ease-in-out, color 0.2s ease-in-out;
+      opacity: 1;
+    }
+
+    .splash-status.warn {
+      color: var(--sp-status-warn);
+      font-weight: 600;
+    }
+
+    /* Failure / Retry Container */
+    .splash-failure {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .splash-retry-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--sp-btn-text);
+      background: var(--sp-btn-bg);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: var(--sp-btn-shadow);
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      direction: rtl;
+      outline: none;
+    }
+
+    .splash-retry-btn:hover {
+      background: var(--sp-btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .splash-retry-btn:active {
+      transform: translateY(1px);
+    }
+
+    .splash-retry-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .retry-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Shimmer progress bar at bottom */
+    .splash-progress-track {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
+      width: 160px;
+      height: 3px;
+      background: var(--sp-track);
+      border-radius: 9999px;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .splash-progress-bar {
+      width: 45%;
+      height: 100%;
+      background: var(--sp-progress);
+      border-radius: 9999px;
+      animation: indeterminateShimmer 1.9s ease-in-out infinite;
+    }
+
+    @keyframes indeterminateShimmer {
+      0% { transform: translateX(200%); }
+      50% { transform: translateX(-50%); }
+      100% { transform: translateX(-200%); }
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .splash-card,
+      .splash-orbit-svg,
+      .splash-progress-bar,
+      .splash-status {
+        animation: none !important;
+        transition: none !important;
+      }
+      .splash-orbit-svg {
+        transform: rotate(45deg) !important;
+      }
+      .splash-progress-bar {
+        width: 65% !important;
+        transform: translateX(0) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       Splash Screen Markup (Pure HTML + CSS + inline SVG)
+       ======================================================================== -->
+  <div id="app-loading" class="splash-container" role="status" aria-live="polite">
+    <!-- Glow -->
+    <div class="splash-glow" aria-hidden="true"></div>
+
+    <!-- Center Content -->
+    <div class="splash-center">
+      <div class="splash-logo-wrapper">
+        <!-- SVG Orbit Arc Ring -->
+        <svg class="splash-orbit-svg" viewBox="0 0 156 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="orbit-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--sp-orbit-stroke)" stop-opacity="0" />
+              <stop offset="50%" stop-color="var(--sp-orbit-stroke)" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="var(--sp-orbit-satellite)" stop-opacity="1" />
+            </linearGradient>
+            <filter id="orbit-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.5" result="glow" />
+              <feMerge>
+                <feMergeNode in="glow" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Subtle static background track -->
+          <circle cx="78" cy="78" r="70" stroke="var(--sp-orbit-bg)" stroke-width="1.5" />
+          <!-- Animated gradient arc with glowing satellite -->
+          <g filter="url(#orbit-glow)">
+            <circle cx="78" cy="78" r="70" stroke="url(#orbit-grad)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="115 325" />
+            <circle cx="148" cy="78" r="3.5" fill="var(--sp-orbit-satellite)" />
+          </g>
+        </svg>
+
+        <!-- Centered Logo Card -->
+        <div class="splash-card">
+          <img src="icons/Icon-192.png" alt="AndroCare360" class="splash-logo-img" width="100" height="100" />
+        </div>
+      </div>
+
+      <!-- App Brand Title -->
+      <h1 class="splash-title">AndroCare360</h1>
+
+      <!-- Dynamic Rotating Status Message -->
+      <p id="splash-status" class="splash-status">جارٍ تجهيز العيادة…</p>
+
+      <!-- Failure State Container (shown if startup fails or times out) -->
+      <div id="splash-failure" class="splash-failure" style="display: none;">
+        <button id="splash-retry-btn" class="splash-retry-btn" type="button" onclick="handleSplashRetry()">
+          <svg class="retry-icon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+            <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+          </svg>
+          <span>إعادة المحاولة</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Indeterminate Progress Bar (Shimmer) -->
+    <div id="splash-progress" class="splash-progress-track" aria-hidden="true">
+      <div class="splash-progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Vanilla Splash Controller (< 1KB)
+       ======================================================================== -->
+  <script>
+    (function() {
+      var appReady = false;
+      var hasFailed = false;
+      var messages = ["جارٍ تجهيز العيادة…", "نؤمّن اتصالك…", "نحضّر مواعيدك…"];
+      var msgIndex = 0;
+      var statusEl = document.getElementById('splash-status');
+      var failureEl = document.getElementById('splash-failure');
+      var progressEl = document.getElementById('splash-progress');
+      var loaderEl = document.getElementById('app-loading');
+
+      // 1. Rotating status messages every 3s
+      var rotationTimer = setInterval(function() {
+        if (appReady || hasFailed) {
+          clearInterval(rotationTimer);
+          return;
+        }
+        if (msgIndex < messages.length - 1) {
+          msgIndex++;
+          if (statusEl) {
+            statusEl.style.opacity = '0';
+            setTimeout(function() {
+              if (!appReady && !hasFailed && statusEl) {
+                statusEl.textContent = messages[msgIndex];
+                statusEl.style.opacity = '1';
+              }
+            }, 180);
+          }
+        } else {
+          clearInterval(rotationTimer);
+        }
+      }, 3000);
+
+      // 2. Failure trigger handler
+      function triggerFailure(err) {
+        if (appReady || hasFailed) return;
+        hasFailed = true;
+        clearInterval(rotationTimer);
+        clearTimeout(timeoutHandle);
+
+        if (statusEl) {
+          statusEl.textContent = "الاتصال بطيء أو حدث خطأ. حاول مرة أخرى";
+          statusEl.classList.add('warn');
+          statusEl.style.opacity = '1';
+        }
+        if (progressEl) {
+          progressEl.style.display = 'none';
+        }
+        if (failureEl) {
+          failureEl.style.display = 'flex';
+        }
+      }
+
+      // 3. 15-second timeout for failure state
+      var timeoutHandle = setTimeout(function() {
+        triggerFailure(new Error("Startup timeout (15s)"));
+      }, 15000);
+
+      // 4. Global error listeners prior to first frame
+      window.addEventListener('error', function(e) {
+        if (!appReady) triggerFailure(e.error || e.message);
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        if (!appReady) triggerFailure(e.reason);
+      });
+
+      // 5. First-frame dismissal with smooth 350ms fade-out
+      window.addEventListener('flutter-first-frame', function() {
+        appReady = true;
+        clearTimeout(timeoutHandle);
+        clearInterval(rotationTimer);
+
+        if (loaderEl) {
+          loaderEl.style.opacity = '0';
+          loaderEl.style.pointerEvents = 'none';
+          setTimeout(function() {
+            if (loaderEl && loaderEl.parentNode) {
+              loaderEl.parentNode.removeChild(loaderEl);
+            }
+          }, 350);
+        }
+      });
+
+      // 6. Retry handler that clears service worker & caches before reload
+      window.handleSplashRetry = function() {
+        var btn = document.getElementById('splash-retry-btn');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>جارٍ إعادة التحميل…</span>';
+        }
+
+        var unregisterPromise = ('serviceWorker' in navigator) ?
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            return Promise.all(regs.map(function(reg) { return reg.unregister(); }));
+          }).catch(function() {}) : Promise.resolve();
+
+        var cachePromise = ('caches' in window) ?
+          caches.keys().then(function(names) {
+            return Promise.all(names.map(function(name) { return caches.delete(name); }));
+          }).catch(function() {}) : Promise.resolve();
+
+        Promise.all([unregisterPromise, cachePromise]).then(function() {
+          setTimeout(function() {
+            window.location.reload(true);
+          }, 250);
+        }).catch(function() {
+          window.location.reload(true);
+        });
+      };
+    })();
+  </script>
+
+  <!-- Flutter Web Entrypoint Script -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

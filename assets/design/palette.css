@@ -1,0 +1,208 @@
+:root {
+/* white */
+--white-100: #ffffff;
+--white-200: #fafbfc;
+--white-300: #fff;
+--white-400: rgba(255,255,255,0.1);
+--white-500: rgba(255,255,255,0.2);
+--white-600: rgba(255,255,255,0.7);
+--white-700: rgba(255,255,255,0.14);
+--white-800: rgba(255,255,255,0.25);
+--white-900: rgba(255,255,255,0.85);
+--white-1000: rgba(255,255,255,0.6);
+/* royalblue */
+--royalblue-100: #2872fa;
+--royalblue-200: #1559b7;
+--royalblue-300: #0066cc;
+--royalblue-400: rgba(0,102,204,0.08);
+--royalblue-500: rgba(0,102,204,0.12);
+--royalblue-600: rgba(0,102,204,0.06);
+--royalblue-700: rgba(0,102,204,0.1);
+--royalblue-800: rgba(0,102,204,0.05);
+--royalblue-900: rgba(0,102,204,0.04);
+--royalblue-1000: rgba(0,102,204,0.25);
+/* mediumslateblue */
+--mediumslateblue-100: #1559ed;
+/* darkslategray */
+--darkslategray-100: #3a4f66;
+--darkslategray-200: #192a3d;
+--darkslategray-300: #0c5460;
+--darkslategray-400: rgba(41,51,61,0.1);
+--darkslategray-500: #313131;
+--darkslategray-600: #444;
+/* gainsboro */
+--gainsboro-100: #e1e8ed;
+--gainsboro-200: rgba(224,229,235,0.9);
+--gainsboro-300: #ddd;
+/* whitesmoke */
+--whitesmoke-100: #f2f5f7;
+--whitesmoke-200: #f1f1f1;
+--whitesmoke-300: #f7fafc;
+--whitesmoke-400: #eee;
+/* lightcyan */
+--lightcyan-100: #d1ecf1;
+--lightcyan-200: #d6f5f3;
+--lightcyan-300: #ccfbf1;
+/* powderblue */
+--powderblue-100: #bee5eb;
+/* slategray */
+--slategray-100: #6c757d;
+--slategray-200: #64748b;
+/* steelblue */
+--steelblue-100: #21759b;
+--steelblue-200: #0077b5;
+--steelblue-300: #007cba;
+--steelblue-400: #005a87;
+/* lightgray */
+--lightgray-100: #c5cbd0;
+/* antiquewhite */
+--antiquewhite-100: #f9dfcc;
+--antiquewhite-200: #ffe8d6;
+/* sandybrown */
+--sandybrown-100: #fda256;
+/* black */
+--black-100: rgba(0,0,0,0.35);
+--black-200: rgba(18,21,25,0.98);
+--black-300: rgba(0,0,0,0);
+--black-400: rgba(0,0,0,.6);
+--black-500: rgba(0,0,0,0.5);
+--black-600: #1a1a2e;
+--black-700: #0f172a;
+--black-800: #000;
+--black-900: #1e293b;
+--black-1000: rgba(0,0,0,0.06);
+/* darkslateblue */
+--darkslateblue-100: rgba(34,56,101,0.04);
+--darkslateblue-200: #0f2057;
+--darkslateblue-300: #1a3a8f;
+--darkslateblue-400: rgba(15,32,87,0.55);
+--darkslateblue-500: rgba(15,32,87,0.04);
+--darkslateblue-600: rgba(15,32,87,0.12);
+--darkslateblue-700: #0055b0;
+/* lightseagreen */
+--lightseagreen-100: #00b8a9;
+--lightseagreen-200: #14b8a6;
+--lightseagreen-300: rgba(0,184,169,0.08);
+--lightseagreen-400: rgba(0,184,169,0.06);
+--lightseagreen-500: rgba(0,184,169,0.22);
+--lightseagreen-600: rgba(0,184,169,0.1);
+--lightseagreen-700: rgba(0,184,169,0.15);
+--lightseagreen-800: rgba(0,184,169,0.2);
+--lightseagreen-900: rgba(0,184,169,0.25);
+--lightseagreen-1000: rgba(0,184,169,0.05);
+/* darkorange */
+--darkorange-100: #ff8a34;
+--darkorange-200: #f97316;
+--darkorange-300: rgba(255,138,52,0.3);
+--darkorange-400: rgba(255,138,52,0.2);
+--darkorange-500: rgba(255,138,52,0.24);
+--darkorange-600: rgba(255,138,52,0.08);
+--darkorange-700: rgba(255,138,52,0.16);
+--darkorange-800: rgba(255,138,52,0.18);
+/* ghostwhite */
+--ghostwhite-100: #f5f7fb;
+--ghostwhite-200: #faf5ff;
+--ghostwhite-300: #f9fbff;
+--ghostwhite-400: #f8fbff;
+--ghostwhite-500: rgba(248,251,255,0.98);
+/* aliceblue */
+--aliceblue-100: #e2e8f0;
+--aliceblue-200: #eff6ff;
+--aliceblue-300: #f4f8fc;
+--aliceblue-400: #f3f7fb;
+--aliceblue-500: rgba(226,232,240,0.8);
+--aliceblue-600: rgba(240,249,255,0.98);
+/* mistyrose */
+--mistyrose-100: #fee2e2;
+--mistyrose-200: #ffe4e6;
+/* crimson */
+--crimson-100: #dc2626;
+/* lightslategray */
+--lightslategray-100: #94a3b8;
+/* paleturquoise */
+--paleturquoise-100: #a5f3ef;
+--paleturquoise-200: #a9ece8;
+--paleturquoise-300: #99f6e4;
+/* honeydew */
+--honeydew-100: #dcfce7;
+--honeydew-200: #d1fae5;
+/* forestgreen */
+--forestgreen-100: #16a34a;
+/* dodgerblue */
+--dodgerblue-100: #3b82f6;
+/* mintcream */
+--mintcream-100: #f0fdfa;
+/* darkorchid */
+--darkorchid-100: #a855f7;
+/* floralwhite */
+--floralwhite-100: #fff7ed;
+/* lavender */
+--lavender-100: #e0eeff;
+--lavender-200: #ede9ff;
+--lavender-300: #dbeafe;
+--lavender-400: rgba(209,234,255,0.75);
+--lavender-500: rgba(209,234,255,0.78);
+--lavender-600: #ede9fe;
+--lavender-700: #ddd6fe;
+/* lightsteel steel */
+--lightsteelblue-100: #c7deff;
+--lightsteelblue-200: #bfdbfe;
+/* peachpuff */
+--peachpuff-100: #ffd0b3;
+/* thistle */
+--thistle-100: #d8d1ff;
+/* aquamarine */
+--aquamarine-100: #bbf7d0;
+/* pink */
+--pink-100: #fecdd3;
+--pink-200: #fecaca;
+/* hotpink */
+--hotpink-100: #ec4899;
+/* yellow */
+--yellow-100: #fffc00;
+/* red */
+--red-100: #ff0000;
+/* papayawhip */
+--papayawhip-100: #ffedd5;
+/* navajowhite */
+--navajowhite-100: #fed7aa;
+/* orange */
+--orange-100: #f59e0b;
+/* firebrick */
+--firebrick-100: #b91c1c;
+--firebrick-200: #cf2e2e;
+/* seagreen */
+--seagreen-100: #166534;
+/* chocolate */
+--chocolate-100: #e87b28;
+/* skyblue */
+--skyblue-100: #06b6d4;
+/* blueviolet */
+--blueviolet-100: #7a00df;
+/* silver */
+--silver-100: #abb8c3;
+/* palevioletred */
+--palevioletred-100: #f78da7;
+/* orangered */
+--orangered-100: #ff6900;
+/* Logo Colors */
+--midnightblue: rgb(19, 48, 139);
+--palevioletred: rgb(220, 140, 172);
+--cornflowerblue: rgb(60, 132, 214);
+--cornflowerblue: rgb(50, 114, 197);
+--darkslateblue: rgb(42, 84, 178);
+--royalblue: rgb(30, 86, 188);
+/* Homepage Colors */
+--steelblue: rgb(8, 115, 178);
+--whitesmoke: rgb(241, 243, 247);
+--darkgray: rgb(144, 160, 162);
+--black: rgb(21, 30, 44);
+--peru: rgb(196, 137, 86);
+--dimgray: rgb(126, 103, 87);
+--darkslateblue: rgb(11, 46, 107);
+--silver: rgb(188, 198, 203);
+--silver: rgb(186, 185, 173);
+--darkgray: rgb(183, 165, 154);
+--lightskyblue: rgb(88, 192, 242);
+--lightgray: rgb(206, 202, 202);
+}

@@ -1,0 +1,25 @@
+{
+  "name": "fawaterkWebhook",
+  "description": "HTTP POST endpoint triggered by Fawaterak on invoice status change.",
+  "request": {
+    "type": "object",
+    "properties": {
+      "hashKey": { "type": "string" },
+      "invoice_key": { "type": "string" },
+      "invoice_id": { "type": "number" },
+      "payment_method": { "type": "string" },
+      "invoice_status": { "type": "string", "enum": ["paid", "pending", "failed", "expired"] },
+      "pay_load": { "type": "string", "nullable": true },
+      "referenceNumber": { "type": "string", "nullable": true }
+    },
+    "required": ["hashKey", "invoice_key", "invoice_id", "invoice_status"]
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean" },
+      "message": { "type": "string" }
+    },
+    "required": ["success", "message"]
+  }
+}

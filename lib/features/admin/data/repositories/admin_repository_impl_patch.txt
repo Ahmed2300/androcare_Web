@@ -1,0 +1,9 @@
+PATCH TARGET — admin_repository_impl.dart (lines 462-485)
+Replace:
+  Stream<List<AuditLog>> watchAuditLogs() => _auditLogs
+      .orderBy('timestamp', descending: true)
+      .limit(200)
+      ...
+}
+
+With the new paginated implementation.

@@ -1,0 +1,8 @@
+Fix appointment rescheduling state and UI filtering
+
+- Fixed appointment rescheduling bug where the local state ignored updates if the appointment wasn't explicitly found in the cache.
+- Updated `AppointmentsNotifier` to seamlessly fall back to passed `AppointmentModel` instances during rescheduling, canceling, or completing.
+- Fixed UI filtering rules for both doctors and patients so that `completed` and inactive `missed` appointments consistently move to the 'Past/History' tab.
+- Fixed ambiguous tap target exceptions in `patient_appointments_actions_test.dart` by resolving `ChoiceChip` vs `AppointmentCardWidget` text overlap.
+- Fixed SnackBar assertions in integration tests by preventing `pumpAndSettle()` from timing out the SnackBar animation before verification.
+- Handled Android notification initialization exceptions securely.

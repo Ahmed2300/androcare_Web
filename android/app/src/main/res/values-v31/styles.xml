@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme applied to the Android Window while the process is starting when the OS's Dark Mode setting is off -->
+    <!--
+        On Android 12+ (API 31+) the OS enforces the SplashScreen API.
+        The windowSplashScreenAnimatedIcon must be a properly sized icon
+        (fits within a 240dp circle / 160dp visible area).
+        Using a full-screen image here causes distortion/cropping on Android 16.
+        Solution: use the app's launcher icon (@mipmap/ic_launcher) which is
+        already correctly sized and formatted. The branded full-screen splash
+        is handled by StartupSplashApp on the Flutter side after engine init.
+    -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <!--
+            White background only — no windowSplashScreenAnimatedIcon.
+            Android 12–16 circular-mask distorts any PNG logo icon.
+            The branded full-screen splash (Image3.jpeg) is shown immediately
+            by Flutter's StartupSplashApp after the engine loads.
+        -->
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/android12splash</item>
+    </style>
+    <!-- Theme applied to the Android Window as soon as the process has started.
+         This theme determines the color of the Android Window while your
+         Flutter UI initializes, as well as behind your Flutter UI while its
+         running.
+
+         This Theme is only used starting with V2 of Flutter's Android embedding. -->
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>

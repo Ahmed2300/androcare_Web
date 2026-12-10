@@ -1,0 +1,130 @@
+{
+  "project_info": {
+    "project_number": "375824242048",
+    "project_id": "elajtech-fc804",
+    "storage_bucket": "elajtech-fc804.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:375824242048:android:9c2c73561bf9a7f2ea5d65",
+        "android_client_info": {
+          "package_name": "com.elajtech.androcare360"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "375824242048-2ahaq907e0asso83h3a2bce0m37oh1ud.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.elajtech.androcare360",
+            "certificate_hash": "57b7840e1af8fbde6cdba75a32549ff2faa95ec0"
+          }
+        },
+        {
+          "client_id": "375824242048-nkthh2rli2uh65t677enu5nhedlr6of9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.elajtech.androcare360",
+            "certificate_hash": "d1e51f4efa9037000893c48f8ae2515c5954a01c"
+          }
+        },
+        {
+          "client_id": "375824242048-pepuknsdq5v28e9oi7ii5fnsmhm3ptlo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.elajtech.androcare360",
+            "certificate_hash": "e65b22cd4b8aec96625ba8dfc1dc9fe74eb55d8e"
+          }
+        },
+        {
+          "client_id": "375824242048-s50pscrlahpnselbgh6l40hedbne1983.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.elajtech.androcare360",
+            "certificate_hash": "26c62e1f7f7d1ed545bcccd805dcb6c6a728a6b7"
+          }
+        },
+        {
+          "client_id": "375824242048-enpagvqvqh3pecd19dt41e0koi7rrmuf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9LzRlJtQuzv8Z5DiY2bLvRuW8eB49P2Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "375824242048-enpagvqvqh3pecd19dt41e0koi7rrmuf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "375824242048-0iuhrnn6thf3bbe48l2124bf24ejsra0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.elajtech"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:375824242048:android:1db0ad1ed58dd565ea5d65",
+        "android_client_info": {
+          "package_name": "com.example.elajtech"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "375824242048-4iqhurbpffcf7qlu44jk5euk44iihubh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.elajtech",
+            "certificate_hash": "e65b22cd4b8aec96625ba8dfc1dc9fe74eb55d8e"
+          }
+        },
+        {
+          "client_id": "375824242048-cg12d2m8hsk5hb75q6ad0gctoioc45gr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.elajtech",
+            "certificate_hash": "d1e51f4efa9037000893c48f8ae2515c5954a01c"
+          }
+        },
+        {
+          "client_id": "375824242048-enpagvqvqh3pecd19dt41e0koi7rrmuf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9LzRlJtQuzv8Z5DiY2bLvRuW8eB49P2Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "375824242048-enpagvqvqh3pecd19dt41e0koi7rrmuf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "375824242048-0iuhrnn6thf3bbe48l2124bf24ejsra0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.elajtech"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

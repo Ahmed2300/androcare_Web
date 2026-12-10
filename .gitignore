@@ -1,0 +1,87 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+*.tmp
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Environment variables (contains secrets)
+# Never commit .env files as they contain sensitive credentials
+.env*
+functions/.env*
+
+# Keep example files for documentation
+!.env.example
+!functions/.env.example
+node_modules/
+functions/node_modules/
+dist/
+build/
+coverage/
+
+
+jdk17/
+.tmp.driveupload/
+android/*.hprof
+
+# Claude local overrides (personal — not for team)
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Session tooling: live tokens & delegate artifacts
+tmp-diagnostics/
+.delegate/
+
+# Scratch debugging artifacts (deployed-bundle dumps, e2e screenshots, one-off scripts)
+/scratch/*
+
+# Local notes with test credentials — never commit
+info.txt
+
+# Firebase CLI deploy cache (machine-specific)
+.firebase/
+
+# Service-account keys (secrets — keep in Firebase console / CI secret store)
+**/service-account*.json
+**/serviceAccount*.json

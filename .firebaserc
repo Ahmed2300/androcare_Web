@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "elajtech-fc804"
+  },
+  "targets": {
+    "elajtech-fc804": {
+      "hosting": {
+        "pwa": [
+          "androcare360"
+        ],
+        "default": [
+          "elajtech-fc804"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
